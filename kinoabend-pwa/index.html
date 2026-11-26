@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kinoabend – Double-Feature-Kurator</title>
+  <meta name="description" content="Kuratiere überraschende Double Features für deinen Filmabend." />
+  <meta name="theme-color" content="#0e0e11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kinoabend" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e0e11;
+      --surface: #16161c;
+      --surface-2: #1e1d25;
+      --border: #2c2a35;
+      --gold: #d4a359;
+      --gold-soft: rgba(212, 163, 89, 0.14);
+      --gold-hover: #e4b56c;
+      --text: #f3efe6;
+      --muted: #9f988d;
+      --success: #6fb98f;
+      --danger: #d46a6a;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top center, #1b1822 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      line-height: 1.55;
+      padding: env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom)) 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 34px 0 24px;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0 28px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      border-color: rgba(212, 163, 89, 0.45);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .badge {
+      background: rgba(212, 163, 89, 0.22);
+      color: var(--gold);
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Search & Mode Box */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .input-row input[type="text"] {
+      flex: 1 1 260px;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #14120e;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { background: var(--gold-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .modes-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin: 18px 0 10px;
+    }
+
+    .modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-pill {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .mode-pill:hover {
+      color: var(--text);
+      border-color: rgba(212, 163, 89, 0.45);
+    }
+
+    .mode-pill.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* Loading & Error */
+    .status-box {
+      margin-top: 22px;
+      text-align: center;
+      padding: 28px 18px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-text { color: var(--danger); }
+
+    /* Result / Double Feature Card */
+    .result-card {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid rgba(212, 163, 89, 0.35);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .connection-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .connection-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .connection-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.55rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .connection-desc {
+      color: #d6d0c4;
+      font-size: 0.96rem;
+    }
+
+    .films-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .films-grid { grid-template-columns: 1fr; }
+    }
+
+    .film-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .film-role {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .film-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.28rem;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .film-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .mood-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .mood-tag {
+      font-size: 0.74rem;
+      color: #c8c1b4;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .watch-links {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .watch-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .watch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .watch-btn {
+      text-decoration: none;
+      font-size: 0.76rem;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      transition: all 0.18s;
+    }
+
+    .watch-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .watch-btn.highlight {
+      border-color: rgba(212, 163, 89, 0.45);
+      color: var(--gold);
+    }
+
+    .order-tip {
+      margin-top: 18px;
+      background: rgba(212, 163, 89, 0.08);
+      border-left: 3px solid var(--gold);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.9rem;
+      color: #dfd8cb;
+    }
+
+    .order-tip strong { color: var(--gold); }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: flex-end;
+    }
+
+    /* Programmzettel */
+    .list-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .saved-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .saved-item.watched {
+      border-color: rgba(111, 185, 143, 0.4);
+    }
+
+    .saved-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .watched-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .watched-btn.is-watched {
+      background: rgba(111, 185, 143, 0.15);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .notes-toggle {
+      background: none;
+      border: none;
+      color: var(--gold);
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 14px;
+      padding: 4px 0;
+    }
+
+    .notes-box {
+      margin-top: 10px;
+    }
+
+    .notes-box textarea {
+      min-height: 82px;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .delete-btn:hover { color: var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Manual Add Form */
+    .manual-form {
+      background: var(--surface);
+      border: 1px solid rgba(212, 163, 89, 0.4);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">Double-Feature-Kurator</div>
+      <h1>Kinoabend</h1>
+      <p class="subtitle">Zwei Filme. Eine verborgene Klammer. Ein besonderer Abend.</p>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" id="tabCurator" onclick="switchTab('curator')">Kurator</button>
+      <button class="tab-btn" id="tabProgram" onclick="switchTab('program')">
+        Programmzettel <span class="badge" id="savedCount">0</span>
+      </button>
+    </nav>
+
+    <!-- KURATOR VIEW -->
+    <section id="viewCurator">
+      <div class="panel">
+        <form id="curateForm" onsubmit="handleCurate(event)">
+          <div class="input-row">
+            <input
+              type="text"
+              id="filmInput"
+              placeholder="Gib einen Film ein (z. B. Heat, Parasite, Blade Runner)..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn-primary" id="submitBtn">Kuratieren</button>
+          </div>
+          <div class="modes-label">Verbindungs-Modus</div>
+          <div class="modes" id="modeContainer">
+            <button type="button" class="mode-pill active" data-mode="surprise">Überrasch mich</button>
+            <button type="button" class="mode-pill" data-mode="mood">Gleiche Stimmung, anderes Jahrzehnt</button>
+            <button type="button" class="mode-pill" data-mode="structure">Ähnliche Erzählstruktur</button>
+            <button type="button" class="mode-pill" data-mode="motif">Verstecktes Motiv</button>
+            <button type="button" class="mode-pill" data-mode="contrast">Reizvoller Kontrast</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="loadingBox" class="status-box hidden">
+        <div class="spinner"></div>
+        <div>Der Filmvorführer sucht im Archiv nach dem perfekten Gegenstück …</div>
+      </div>
+
+      <div id="errorBox" class="status-box hidden">
+        <div class="error-text" id="errorText"></div>
+      </div>
+
+      <div id="resultContainer"></div>
+    </section>
+
+    <!-- PROGRAMMZETTEL VIEW -->
+    <section id="viewProgram" class="hidden">
+      <div class="list-toolbar">
+        <div class="filter-group">
+          <button class="mode-pill active" data-filter="all" onclick="setFilter('all', this)">Alle</button>
+          <button class="mode-pill" data-filter="open" onclick="setFilter('open', this)">Offen</button>
+          <button class="mode-pill" data-filter="watched" onclick="setFilter('watched', this)">Gesehen</button>
+        </div>
+        <button class="btn-secondary" onclick="toggleManualForm()">+ Eigenen Abend anlegen</button>
+      </div>
+
+      <form id="manualForm" class="manual-form hidden" onsubmit="saveManualDoubleFeature(event)">
+        <div style="font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--gold);">Eigenes Double Feature</div>
+        <div class="form-grid">
+          <input type="text" id="mFilm1" placeholder="Film 1 (Titel)" required />
+          <input type="text" id="mFilm2" placeholder="Film 2 (Titel)" required />
+        </div>
+        <input type="text" id="mTitle" placeholder="Titel des Abends / Klammer (z. B. Einsame Wölfe der 70er)" required />
+        <textarea id="mDesc" placeholder="Warum passen diese beiden Filme zusammen? (optional)" rows="2"></textarea>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn-secondary" onclick="toggleManualForm()">Abbrechen</button>
+          <button type="submit" class="btn-primary">Speichern</button>
+        </div>
+      </form>
+
+      <div id="savedList"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kinoabend_saved_v1';
+    const MODE_LABELS = {
+      surprise: 'Überrasch mich',
+      mood: 'Gleiche Stimmung, anderes Jahrzehnt',
+      structure: 'Ähnliche Erzählstruktur',
+      motif: 'Verstecktes Motiv',
+      contrast: 'Reizvoller Kontrast',
+      manual: 'Eigene Auswahl'
+    };
+
+    let selectedMode = 'surprise';
+    let currentResult = null;
+    let currentFilter = 'all';
+
+    // Mode pills
+    document.querySelectorAll('#modeContainer .mode-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeContainer .mode-pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMode = btn.dataset.mode;
+      });
+    });
+
+    function switchTab(tab) {
+      document.getElementById('viewCurator').classList.toggle('hidden', tab !== 'curator');
+      document.getElementById('viewProgram').classList.toggle('hidden', tab !== 'program');
+      document.getElementById('tabCurator').classList.toggle('active', tab === 'curator');
+      document.getElementById('tabProgram').classList.toggle('active', tab === 'program');
+      if (tab === 'program') renderSaved();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function watchLinksHtml(title) {
+      const q = encodeURIComponent(title || '');
+      return `
+        <div class="watch-links">
+          <div class="watch-label">Wo schauen?</div>
+          <div class="watch-row">
+            <a class="watch-btn highlight" href="https://www.justwatch.com/de/Suche?q=${q}" target="_blank" rel="noopener">JustWatch</a>
+            <a class="watch-btn" href="https://www.amazon.de/s?k=${q}&i=instant-video" target="_blank" rel="noopener">Prime</a>
+            <a class="watch-btn" href="https://tv.apple.com/de/search?term=${q}" target="_blank" rel="noopener">Apple TV</a>
+            <a class="watch-btn" href="https://www.netflix.com/search?q=${q}" target="_blank" rel="noopener">Netflix</a>
+            <a class="watch-btn" href="https://mubi.com/de/search/films?query=${q}" target="_blank" rel="noopener">MUBI</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function filmCardHtml(film, roleLabel) {
+      const metaParts = [film.year, film.director, film.genre].filter(Boolean);
+      const tags = (film.moodTags || []).map((t) => `<span class="mood-tag">${escapeHtml(t)}</span>`).join('');
+      return `
+        <div class="film-card">
+          <div>
+            <div class="film-role">${escapeHtml(roleLabel)}</div>
+            <div class="film-title">${escapeHtml(film.title)}</div>
+            ${metaParts.length ? `<div class="film-meta">${escapeHtml(metaParts.join(' · '))}</div>` : ''}
+            ${tags ? `<div class="mood-tags">${tags}</div>` : ''}
+          </div>
+          ${watchLinksHtml(film.title)}
+        </div>
+      `;
+    }
+
+    async function handleCurate(event) {
+      event.preventDefault();
+      const film = document.getElementById('filmInput').value.trim();
+      if (!film) return;
+
+      const submitBtn = document.getElementById('submitBtn');
+      const loadingBox = document.getElementById('loadingBox');
+      const errorBox = document.getElementById('errorBox');
+      const resultContainer = document.getElementById('resultContainer');
+
+      submitBtn.disabled = true;
+      loadingBox.classList.remove('hidden');
+      errorBox.classList.add('hidden');
+      resultContainer.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/curate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ film, mode: selectedMode })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Unbekannter Fehler beim Kuratieren.');
+        }
+
+        currentResult = { ...data, mode: selectedMode };
+        renderResult(currentResult);
+      } catch (err) {
+        document.getElementById('errorText').textContent = err.message;
+        errorBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        loadingBox.classList.add('hidden');
+      }
+    }
+
+    function renderResult(item) {
+      const container = document.getElementById('resultContainer');
+      container.innerHTML = `
+        <div class="result-card">
+          <div class="connection-header">
+            <span class="connection-tag">${escapeHtml(MODE_LABELS[item.mode] || 'Kuratiert')}</span>
+            <h2 class="connection-title">${escapeHtml(item.connectionTitle)}</h2>
+            <p class="connection-desc">${escapeHtml(item.connectionExplanation)}</p>
+          </div>
+          <div class="films-grid">
+            ${filmCardHtml(item.originalFilm, 'Ausgangsfilm')}
+            ${filmCardHtml(item.partnerFilm, 'Partnerfilm')}
+          </div>
+          ${item.watchOrderTip ? `
+            <div class="order-tip">
+              <strong>Reihenfolge-Tipp:</strong> ${escapeHtml(item.watchOrderTip)}
+            </div>
+          ` : ''}
+          <div class="card-actions">
+            <button class="btn-secondary" onclick="handleCurate(new Event('submit'))">Anderer Vorschlag</button>
+            <button class="btn-primary" id="saveResultBtn" onclick="saveCurrentResult()">Auf den Programmzettel</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function getSaved() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function setSaved(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateBadge();
+    }
+
+    function updateBadge() {
+      document.getElementById('savedCount').textContent = getSaved().length;
+    }
+
+    function saveCurrentResult() {
+      if (!currentResult) return;
+      const list = getSaved();
+      list.unshift({
+        id: Date.now().toString(),
+        ...currentResult,
+        watched: false,
+        notes: ''
+      });
+      setSaved(list);
+      const btn = document.getElementById('saveResultBtn');
+      if (btn) {
+        btn.textContent = 'Gespeichert ✓';
+        btn.disabled = true;
+      }
+    }
+
+    function toggleManualForm() {
+      document.getElementById('manualForm').classList.toggle('hidden');
+    }
+
+    function saveManualDoubleFeature(event) {
+      event.preventDefault();
+      const f1 = document.getElementById('mFilm1').value.trim();
+      const f2 = document.getElementById('mFilm2').value.trim();
+      const title = document.getElementById('mTitle').value.trim();
+      const desc = document.getElementById('mDesc').value.trim();
+      if (!f1 || !f2 || !title) return;
+
+      const list = getSaved();
+      list.unshift({
+        id: Date.now().toString(),
+        mode: 'manual',
+        connectionTitle: title,
+        connectionExplanation: desc,
+        originalFilm: { title: f1 },
+        partnerFilm: { title: f2 },
+        watched: false,
+        notes: ''
+      });
+      setSaved(list);
+      event.target.reset();
+      toggleManualForm();
+      renderSaved();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-group .mode-pill').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSaved();
+    }
+
+    function toggleWatched(id) {
+      const list = getSaved().map((item) =>
+        item.id === id ? { ...item, watched: !item.watched } : item
+      );
+      setSaved(list);
+      renderSaved();
+    }
+
+    function updateNotes(id, value) {
+      const list = getSaved().map((item) =>
+        item.id === id ? { ...item, notes: value } : item
+      );
+      setSaved(list);
+    }
+
+    function deleteSaved(id) {
+      const list = getSaved().filter((item) => item.id !== id);
+      setSaved(list);
+      renderSaved();
+    }
+
+    function toggleNoteBox(id) {
+      const el = document.getElementById('note-box-' + id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function renderSaved() {
+      const container = document.getElementById('savedList');
+      const all = getSaved();
+      const filtered = all.filter((item) => {
+        if (currentFilter === 'open') return !item.watched;
+        if (currentFilter === 'watched') return item.watched;
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            Noch keine Abende auf deinem Programmzettel.<br />
+            Kuratiere ein Double Feature oder leg oben rechts dein eigenes an.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item) => `
+        <div class="saved-item ${item.watched ? 'watched' : ''}">
+          <div class="saved-top">
+            <div>
+              <span class="connection-tag">${escapeHtml(MODE_LABELS[item.mode] || 'Kuratiert')}</span>
+              <h3 class="connection-title" style="font-size:1.3rem;">${escapeHtml(item.connectionTitle)}</h3>
+              ${item.connectionExplanation ? `<p class="connection-desc">${escapeHtml(item.connectionExplanation)}</p>` : ''}
+            </div>
+            <button class="watched-btn ${item.watched ? 'is-watched' : ''}" onclick="toggleWatched('${item.id}')">
+              ${item.watched ? 'Gesehen ✓' : 'Als gesehen markieren'}
+            </button>
+          </div>
+          <div class="films-grid">
+            ${filmCardHtml(item.originalFilm, 'Film 1')}
+            ${filmCardHtml(item.partnerFilm, 'Film 2')}
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px;">
+            <button class="notes-toggle" onclick="toggleNoteBox('${item.id}')">
+              ${item.notes ? 'Notiz nach dem Abspann bearbeiten ▾' : '+ Notiz nach dem Abspann'}
+            </button>
+            <button class="delete-btn" onclick="deleteSaved('${item.id}')">Entfernen</button>
+          </div>
+          <div id="note-box-${item.id}" class="notes-box ${item.notes ? '' : 'hidden'}">
+            <textarea
+              placeholder="Wie hat die Paarung gewirkt? Was blieb hängen?"
+              oninput="updateNotes('${item.id}', this.value)"
+            >${escapeHtml(item.notes || '')}</textarea>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Init
+    updateBadge();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

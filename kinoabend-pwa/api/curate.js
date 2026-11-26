@@ -61,7 +61,7 @@ Gib ausschließlich dieses JSON-Objekt zurück:
   "watchOrderTip": "Kurzer Tipp (1-2 Sätze), welcher Film zuerst laufen sollte und warum."
 }`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     const response = await fetch(url, {
       method: 'POST',

@@ -3,15 +3,15 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Nur POST-Anfragen erlaubt.' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.MISTRAL_API_KEY;
   if (!apiKey) {
     return res.status(500).json({
-      error: 'API-Schlüssel fehlt. Bitte hinterlege GEMINI_API_KEY in deinen Vercel-Einstellungen.'
+      error: 'API-Schlüssel fehlt. Bitte hinterlege MISTRAL_API_KEY in deinen Vercel-Einstellungen.'
     });
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000); // Nach 10 Sekunden abbrechen
+  const timeout = setTimeout(() => controller.abort(), 18000);
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
@@ -64,34 +64,48 @@ Gib ausschließlich dieses JSON-Objekt zurück:
   "watchOrderTip": "Kurzer Tipp (1-2 Sätze), welcher Film zuerst laufen sollte und warum."
 }`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-    const response = await fetch(url, {
+    const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
       signal: controller.signal,
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.85,
-          responseMimeType: 'application/json'
-        }
+        model: 'mistral-small-latest',
+        temperature: 0.85,
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content: 'Du bist ein präziser Programmkino-Kurator und antwortest ausschließlich mit validem JSON auf Deutsch.'
+          },
+          {
+            role: 'user',
+            content: prompt
+          }
+        ]
       })
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      if (response.status === 503 || response.status === 429) {
-        return res.status(response.status).json({
-          error: 'Google ist in der Gratisstufe gerade überlastet. Probier es in einer Minute nochmal.'
+      if (response.status === 429) {
+        return res.status(429).json({
+          error: 'Kurzzeitiges Limit bei Mistral erreicht. Probier es in ein paar Sekunden nochmal.'
         });
       }
-      const msg = data?.error?.message || 'Fehler bei der Anfrage an Gemini.';
+      if (response.status === 401) {
+        return res.status(401).json({
+          error: 'Der Mistral API-Schlüssel wurde abgelehnt. Bitte prüfe MISTRAL_API_KEY in Vercel.'
+        });
+      }
+      const msg = data?.message || data?.error?.message || 'Fehler bei der Anfrage an Mistral.';
       return res.status(response.status).json({ error: msg });
     }
 
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const rawText = data?.choices?.[0]?.message?.content;
     if (!rawText) {
       return res.status(500).json({ error: 'Keine Antwort vom Kurator erhalten.' });
     }
@@ -103,7 +117,7 @@ Gib ausschließlich dieses JSON-Objekt zurück:
   } catch (err) {
     if (err.name === 'AbortError') {
       return res.status(504).json({
-        error: 'Zeitüberschreitung (10 Sek.): Google antwortet gerade zu langsam. Später nochmal probieren.'
+        error: 'Zeitüberschreitung (18 Sek.): Der Server antwortet gerade zu langsam.'
       });
     }
     return res.status(500).json({
